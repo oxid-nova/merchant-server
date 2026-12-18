@@ -16,7 +16,7 @@ It shows how a merchant application uses the platform (architecture document, se
 | Address | Content |
 | ------- | ------- |
 | `POST /platform/events/acme/state-log` | The events of the platform (event endpoint of the SDK; signature required) |
-| `GET /state-changes` | The log of the module as JSON, in the order in which the changes occurred |
+| `GET /state-changes` | The newest 500 lines of the log of the module as JSON, in the order in which the changes occurred. Each client with a certificate of the certificate authority can read it: this is an example |
 | `GET /health` | Health of the container; also on `127.0.0.1:8080` inside the container without TLS |
 
 The application listens on port 8443 with mutual TLS only. It has no mode without TLS.

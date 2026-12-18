@@ -190,12 +190,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/oxid-nova/merchant-sdk.git",
-                "reference": "d178b95202f0ec2bb0f6f46b6924ed7bc24d2cbb"
+                "reference": "30c760aea85fbe18b7f43802edf3a194d8bc0f7a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/oxid-nova/merchant-sdk/zipball/d178b95202f0ec2bb0f6f46b6924ed7bc24d2cbb",
-                "reference": "d178b95202f0ec2bb0f6f46b6924ed7bc24d2cbb",
+                "url": "https://api.github.com/repos/oxid-nova/merchant-sdk/zipball/30c760aea85fbe18b7f43802edf3a194d8bc0f7a",
+                "reference": "30c760aea85fbe18b7f43802edf3a194d8bc0f7a",
                 "shasum": ""
             },
             "require": {
@@ -257,7 +257,7 @@
                 "source": "https://github.com/oxid-nova/merchant-sdk/tree/sprint-08-sdk",
                 "issues": "https://github.com/oxid-nova/merchant-sdk/issues"
             },
-            "time": "2026-12-18T14:17:22+00:00"
+            "time": "2026-12-18T14:38:30+00:00"
         },
         {
             "name": "psr/clock",

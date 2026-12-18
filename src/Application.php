@@ -15,13 +15,14 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * The example merchant application. It is a separate process with its own database, and it knows the
  * platform only through the merchant SDK.
  *
  *   POST /platform/events/<module>   the events of the platform (event endpoint of the SDK)
- *   GET  /state-changes              the log of the module "acme/state-log" as JSON
+ *   GET  /state-changes              the newest lines of the log of the module "acme/state-log" as JSON
  *   GET  /health                     for the health check of the container
  *
  * One object serves all requests of a worker: the platform client keeps its access token between them.
@@ -40,7 +41,27 @@ final readonly class Application implements RequestHandlerInterface
     ) {
     }
 
+    /**
+     * No exception leaves this method: an exception would end the worker of the web server, and with it
+     * the access token of the platform client. A failure is a log line and the status 500, which makes
+     * the platform send an event again.
+     */
     public function handle(ServerRequestInterface $request): ResponseInterface
+    {
+        try {
+            return $this->route($request);
+        } catch (Throwable $failure) {
+            $this->logger->error('Request {method} {path} failed.', [
+                'method' => $request->getMethod(),
+                'path' => $request->getUri()->getPath(),
+                'exception' => $failure,
+            ]);
+
+            return (new Psr17Factory())->createResponse(500);
+        }
+    }
+
+    private function route(ServerRequestInterface $request): ResponseInterface
     {
         $path = $request->getUri()->getPath();
         if (str_starts_with($path, EventEndpoint::pathOf(''))) {

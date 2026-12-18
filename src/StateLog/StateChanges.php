@@ -14,6 +14,9 @@ use PDO;
  */
 final readonly class StateChanges
 {
+    /** The number of changes that the list shows. */
+    public const int LIMIT = 500;
+
     private const string TIME_FORMAT = 'Y-m-d\TH:i:s.uP';
 
     public function __construct(private PDO $connection)
@@ -48,17 +51,19 @@ final readonly class StateChanges
     }
 
     /**
-     * @return list<array<string, string|null>> the changes in the order in which they occurred
+     * @return list<array<string, string|null>> the newest changes (not more than LIMIT), in the order in
+     *                                          which they occurred
      */
     public function all(): array
     {
         $rows = $this->connection->prepare(
             'SELECT event_id, plugin_id, plugin_name, previous_state, state, occurred_at '
-            . 'FROM state_changes ORDER BY occurred_at, event_id',
+            . 'FROM state_changes ORDER BY occurred_at DESC, event_id DESC LIMIT ' . self::LIMIT,
         );
         $rows->execute();
+        /** @var list<array<string, string|null>> $newestFirst */
+        $newestFirst = $rows->fetchAll(PDO::FETCH_ASSOC);
 
-        /** @var list<array<string, string|null>> */
-        return $rows->fetchAll(PDO::FETCH_ASSOC);
+        return array_reverse($newestFirst);
     }
 }
