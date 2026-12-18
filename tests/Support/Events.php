@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OxidNova\MerchantServer\Tests\Support;
+
+use Nyholm\Psr7\ServerRequest;
+use OxidNova\MerchantSdk\Event\Event;
+use OxidNova\MerchantSdk\Event\SigningKeys;
+use Psr\Http\Message\ServerRequestInterface;
+
+/**
+ * Events "plugin.state_changed@1" as the platform sends them, and the signing key of the module for the
+ * tests (made for each test).
+ */
+final class Events implements SigningKeys
+{
+    public const string PLUGIN_ID = '135419dd18446ef2369f727e1769db19';
+
+    private string $key;
+
+    public function __construct()
+    {
+        $this->key = bin2hex(random_bytes(32));
+    }
+
+    public function keyOf(string $module): ?string
+    {
+        return $module === 'acme/state-log' ? $this->key : null;
+    }
+
+    public static function json(string $eventId, string $state, string $previousState = 'installed'): string
+    {
+        return json_encode([
+            'id' => $eventId,
+            'type' => 'plugin.state_changed',
+            'version' => 1,
+            'occurred_at' => '2026-12-18T10:00:00.123456+00:00',
+            'source' => 'shop-1',
+            'payload' => ['plugin_id' => self::PLUGIN_ID, 'previous_state' => $previousState, 'state' => $state],
+        ], JSON_THROW_ON_ERROR);
+    }
+
+    public static function event(string $eventId, string $state): Event
+    {
+        return Event::fromJson(self::json($eventId, $state));
+    }
+
+    /**
+     * The request of the platform for an event, signed with the key of the module.
+     */
+    public function delivery(string $body): ServerRequestInterface
+    {
+        $headers = ['X-Platform-Signature' => 'sha256=' . hash_hmac('sha256', $body, $this->key)];
+
+        return new ServerRequest('POST', 'https://merchant.test:8443/platform/events/acme/state-log', $headers, $body);
+    }
+}
