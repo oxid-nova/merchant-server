@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "be049dcb787d164486e3cef4868d46e8",
+    "content-hash": "84376af05294380b899d2962c51853c8",
     "packages": [
         {
             "name": "acme/state-log",
@@ -1792,16 +1792,16 @@
         },
         {
             "name": "oxid-nova/quality",
-            "version": "1.4.0",
+            "version": "dev-sprint-08-tier3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/oxid-nova/quality.git",
-                "reference": "865eaa2581e95070c04fbbbfb4f078b6b3ee8b96"
+                "reference": "3d704b82809ee0ec6988bca054dc35c14cdb4026"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/oxid-nova/quality/zipball/865eaa2581e95070c04fbbbfb4f078b6b3ee8b96",
-                "reference": "865eaa2581e95070c04fbbbfb4f078b6b3ee8b96",
+                "url": "https://api.github.com/repos/oxid-nova/quality/zipball/3d704b82809ee0ec6988bca054dc35c14cdb4026",
+                "reference": "3d704b82809ee0ec6988bca054dc35c14cdb4026",
                 "shasum": ""
             },
             "require": {
@@ -1833,10 +1833,10 @@
             ],
             "description": "Shared quality gate of the oxid-nova packages: rule sets, the gate script, the dependency gate and the repository template.",
             "support": {
-                "source": "https://github.com/oxid-nova/quality/tree/tools-3",
+                "source": "https://github.com/oxid-nova/quality/tree/sprint-08-tier3",
                 "issues": "https://github.com/oxid-nova/quality/issues"
             },
-            "time": "2026-12-17T17:14:59+00:00"
+            "time": "2026-12-18T14:03:36+00:00"
         },
         {
             "name": "pdepend/pdepend",
@@ -4331,11 +4331,18 @@
             "version": "dev-sprint-08-sdk",
             "alias": "0.1.0",
             "alias_normalized": "0.1.0.0"
+        },
+        {
+            "package": "oxid-nova/quality",
+            "version": "dev-sprint-08-tier3",
+            "alias": "1.5.0",
+            "alias_normalized": "1.5.0.0"
         }
     ],
     "minimum-stability": "stable",
     "stability-flags": {
-        "oxid-nova/merchant-sdk": 20
+        "oxid-nova/merchant-sdk": 20,
+        "oxid-nova/quality": 20
     },
     "prefer-stable": false,
     "prefer-lowest": false,

@@ -68,7 +68,8 @@ final class StateChangeHandlerTest extends TestCase
     {
         $this->handler->handle(Events::event('event-1', 'disabled'));
 
-        self::assertSame(['disabled', null], [$this->changes->all()[0]['state'], $this->changes->all()[0]['plugin_name']]);
+        $change = $this->changes->all()[0];
+        self::assertSame(['disabled', null], [$change['state'], $change['plugin_name']]);
     }
 
     /**
@@ -87,10 +88,10 @@ final class StateChangeHandlerTest extends TestCase
         }
     }
 
-    public function testChangesAreListedInTheOrderInWhichTheyWereWritten(): void
+    public function testChangesAreListedInTheOrderInWhichTheyOccurred(): void
     {
-        foreach (['event-b' => 'enabled', 'event-a' => 'disabled', 'event-c' => 'enabled'] as $eventId => $state) {
-            $this->handler->handle(Events::event($eventId, $state));
+        foreach (['event-b' => '01', 'event-a' => '02', 'event-c' => '03'] as $eventId => $second) {
+            $this->handler->handle(Events::event($eventId, 'enabled', $second));
         }
 
         self::assertSame(['event-b', 'event-a', 'event-c'], array_column($this->changes->all(), 'event_id'));

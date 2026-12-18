@@ -32,7 +32,7 @@
         "psr/log": "^3.0"
     },
     "require-dev": {
-        "oxid-nova/quality": "^1.4"
+        "oxid-nova/quality": "dev-sprint-08-tier3 as 1.5.0"
     },
     "autoload": {
         "psr-4": {

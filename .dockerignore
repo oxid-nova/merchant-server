@@ -1,0 +1,8 @@
+*
+!composer.json
+!composer.lock
+!modules
+!bin/merchant-server
+!public
+!src
+!docker

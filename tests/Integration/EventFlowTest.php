@@ -35,7 +35,8 @@ final class EventFlowTest extends TestCase
         $this->platform = new FakePlatform();
         $this->platform->plugins[Events::PLUGIN_ID] = 'acme/erp-connector';
         $this->events = new Events();
-        $this->application = new Application($this->platform->client(), $this->database, $this->events, new NullLogger());
+        $client = $this->platform->client();
+        $this->application = new Application($client, $this->database, $this->events, new NullLogger());
     }
 
     protected function tearDown(): void
@@ -70,16 +71,18 @@ final class EventFlowTest extends TestCase
     }
 
     /**
-     * @return list<array{mixed, mixed, mixed}>
+     * @return list<array{mixed, mixed, mixed}> event ID, plugin name and state of each line
      */
     private function log(): array
     {
         $response = $this->application->handle(new ServerRequest('GET', 'https://merchant.test:8443/state-changes'));
         $changes = (array) ((array) json_decode((string) $response->getBody(), true))['data'];
 
-        return array_values(array_map(
-            static fn (array $change): array => [$change['event_id'], $change['plugin_name'], $change['state']],
-            $changes,
-        ));
+        return array_map(
+            null,
+            array_column($changes, 'event_id'),
+            array_column($changes, 'plugin_name'),
+            array_column($changes, 'state'),
+        );
     }
 }

@@ -2,4 +2,13 @@
 
 All changes of `oxid-nova/merchant-server` that ship. Versions follow semantic versioning.
 
-## Unreleased
+## 0.1.0 — 2026-12-18
+
+First release. An example merchant application (tier 3) on `oxid-nova/merchant-sdk` 0.1.0.
+
+- One merchant module, `acme/state-log` (`modules/state-log`): it subscribes to `plugin.state_changed@1`, reads
+  the name of the plugin through the public API and writes each change into its own table.
+- HTTP interface: `POST /platform/events/<module>` (event endpoint of the SDK), `GET /state-changes`,
+  `GET /health`.
+- Own PostgreSQL database; own container image `oxid-nova/merchant-server:<version>` on FrankenPHP in worker
+  mode, with mutual TLS. `deploy/compose.yaml` runs the application and its database.

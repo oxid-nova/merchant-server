@@ -51,14 +51,14 @@ final class ApplicationTest extends TestCase
 
         self::assertSame(204, $delivered->getStatusCode());
         self::assertSame([200, 'application/json'], [$log->getStatusCode(), $log->getHeaderLine('Content-Type')]);
-        $changes = (array) json_decode((string) $log->getBody(), true);
-        self::assertSame(
-            [['event-1', 'acme/erp-connector', 'enabled']],
-            array_map(
-                static fn (array $change): array => [$change['event_id'], $change['plugin_name'], $change['state']],
-                (array) $changes['data'],
-            ),
-        );
+        self::assertSame([[
+            'event_id' => 'event-1',
+            'plugin_id' => Events::PLUGIN_ID,
+            'plugin_name' => 'acme/erp-connector',
+            'previous_state' => 'installed',
+            'state' => 'enabled',
+            'occurred_at' => '2026-12-18T10:00:00.123456+00:00',
+        ]], $this->changes());
     }
 
     public function testSameEventTwoTimesIsOneLineOfTheLog(): void
@@ -123,7 +123,7 @@ final class ApplicationTest extends TestCase
 
         self::assertSame(['acme/state-log'], array_column($modules, 'name'));
         self::assertSame(['plugin.state_changed@1'], $modules[0]->manifest['events'] ?? null);
-        self::assertSame(['acme/state-log' => ['plugin.state_changed@1']], Application::HANDLED_EVENTS);
+        self::assertSame(['acme/state-log', 'plugin.state_changed@1'], [Application::MODULE, Application::EVENT]);
     }
 
     /**

@@ -55,7 +55,9 @@ final class FakePlatform implements ClientInterface
         if ($path === '/v1/oauth/token') {
             $this->tokenRequests++;
 
-            return self::json(200, ['access_token' => 'made-by-the-test', 'token_type' => 'Bearer', 'expires_in' => 3600]);
+            $token = ['access_token' => 'made-by-the-test', 'token_type' => 'Bearer', 'expires_in' => 3600];
+
+            return self::json(200, $token);
         }
         $this->paths[] = $path;
         $pluginId = basename($path);

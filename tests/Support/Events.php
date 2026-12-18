@@ -29,21 +29,21 @@ final class Events implements SigningKeys
         return $module === 'acme/state-log' ? $this->key : null;
     }
 
-    public static function json(string $eventId, string $state, string $previousState = 'installed'): string
+    public static function json(string $eventId, string $state, string $second = '00'): string
     {
         return json_encode([
             'id' => $eventId,
             'type' => 'plugin.state_changed',
             'version' => 1,
-            'occurred_at' => '2026-12-18T10:00:00.123456+00:00',
+            'occurred_at' => '2026-12-18T10:00:' . $second . '.123456+00:00',
             'source' => 'shop-1',
-            'payload' => ['plugin_id' => self::PLUGIN_ID, 'previous_state' => $previousState, 'state' => $state],
+            'payload' => ['plugin_id' => self::PLUGIN_ID, 'previous_state' => 'installed', 'state' => $state],
         ], JSON_THROW_ON_ERROR);
     }
 
-    public static function event(string $eventId, string $state): Event
+    public static function event(string $eventId, string $state, string $second = '00'): Event
     {
-        return Event::fromJson(self::json($eventId, $state));
+        return Event::fromJson(self::json($eventId, $state, $second));
     }
 
     /**
@@ -53,6 +53,8 @@ final class Events implements SigningKeys
     {
         $headers = ['X-Platform-Signature' => 'sha256=' . hash_hmac('sha256', $body, $this->key)];
 
-        return new ServerRequest('POST', 'https://merchant.test:8443/platform/events/acme/state-log', $headers, $body);
+        $address = 'https://merchant.test:8443/platform/events/acme/state-log';
+
+        return new ServerRequest('POST', $address, $headers, $body);
     }
 }
