@@ -10,6 +10,7 @@ use OxidNova\MerchantServer\Application;
 use OxidNova\MerchantServer\Database;
 use OxidNova\MerchantServer\Tests\Support\Events;
 use OxidNova\MerchantServer\Tests\Support\FakePlatform;
+use OxidNova\MerchantServer\Tests\Support\RecordingLogger;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -102,6 +103,25 @@ final class ApplicationTest extends TestCase
 
         self::assertSame(401, $this->application->handle($request)->getStatusCode());
         self::assertSame([], $this->changes());
+    }
+
+    /**
+     * An exception that leaves the application ends the worker of the web server: the access token is
+     * lost and nothing is logged. The application answers 500 and writes a log line.
+     */
+    public function testFailureOfTheDatabaseIsAnAnswerAndALogLine(): void
+    {
+        $logger = new RecordingLogger();
+        $database = new Database('sqlite:/no-such-folder/merchant', '', '');
+        $application = new Application($this->platform->client(), $database, $this->events, $logger);
+
+        $log = $application->handle(new ServerRequest('GET', 'https://merchant.test:8443/state-changes'));
+        $delivered = $application->handle($this->events->delivery(Events::json('event-1', 'enabled')));
+
+        self::assertSame([500, 500], [$log->getStatusCode(), $delivered->getStatusCode()]);
+        self::assertSame('', (string) $log->getBody(), 'The answer does not show the failure.');
+        self::assertCount(2, $logger->lines);
+        self::assertStringStartsWith('error: ', $logger->lines[0]);
     }
 
     public function testOtherPathIsNotFound(): void

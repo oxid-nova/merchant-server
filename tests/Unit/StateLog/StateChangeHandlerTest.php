@@ -88,6 +88,23 @@ final class StateChangeHandlerTest extends TestCase
         }
     }
 
+    /**
+     * The log grows without an end. The list has the newest changes only, so that one request cannot use
+     * all the memory of a worker.
+     */
+    public function testListHasTheNewestChangesOnly(): void
+    {
+        for ($number = 1; $number <= StateChanges::LIMIT + 2; $number++) {
+            $this->handler->handle(Events::event(sprintf('event-%04d', $number), 'uninstalled'));
+        }
+
+        $changes = $this->changes->all();
+
+        self::assertCount(StateChanges::LIMIT, $changes);
+        self::assertSame('event-0003', $changes[0]['event_id']);
+        self::assertSame(sprintf('event-%04d', StateChanges::LIMIT + 2), $changes[StateChanges::LIMIT - 1]['event_id']);
+    }
+
     public function testChangesAreListedInTheOrderInWhichTheyOccurred(): void
     {
         foreach (['event-b' => '01', 'event-a' => '02', 'event-c' => '03'] as $eventId => $second) {
