@@ -1,0 +1,45 @@
+# Web server of the example merchant application: FrankenPHP in worker mode, with two listeners.
+#
+#   :8443            the application. Mutual TLS: only a client with a certificate of the certificate
+#                    authority of the deployment gets a connection. The platform is such a client.
+#   127.0.0.1:8080   plain HTTP inside the container only, for the health check. It serves GET /health.
+{
+	auto_https disable_redirects
+	admin off
+	persist_config off
+
+	frankenphp {
+		worker {
+			file /app/public/index.php
+			num {$MERCHANT_WORKER_COUNT}
+		}
+	}
+}
+
+https://:8443 {
+	tls {$MERCHANT_TLS_CERTIFICATE} {$MERCHANT_TLS_KEY} {
+		client_auth {
+			mode require_and_verify
+			trust_pool file {$MERCHANT_TLS_CLIENT_CA}
+		}
+	}
+	root /app/public
+	rewrite * /index.php
+	php_server
+}
+
+http://:8080 {
+	bind 127.0.0.1
+	root /app/public
+	@health {
+		method GET
+		path /health
+	}
+	handle @health {
+		rewrite * /index.php
+		php_server
+	}
+	handle {
+		respond 404
+	}
+}

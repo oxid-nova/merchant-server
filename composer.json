@@ -7,13 +7,32 @@
         {
             "type": "vcs",
             "url": "https://github.com/oxid-nova/quality"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/oxid-nova/merchant-sdk"
+        },
+        {
+            "type": "path",
+            "url": "modules/state-log",
+            "options": {
+                "symlink": false
+            }
         }
     ],
     "require": {
-        "php": "^8.4"
+        "php": "^8.4",
+        "ext-pdo": "*",
+        "acme/state-log": "1.0.0",
+        "nyholm/psr7": "^1.8",
+        "nyholm/psr7-server": "^1.1",
+        "oxid-nova/merchant-sdk": "^0.1",
+        "psr/http-message": "^2.0",
+        "psr/http-server-handler": "^1.0",
+        "psr/log": "^3.0"
     },
     "require-dev": {
-        "oxid-nova/quality": "^1.0"
+        "oxid-nova/quality": "^1.5"
     },
     "autoload": {
         "psr-4": {
@@ -35,5 +54,9 @@
     },
     "config": {
         "sort-packages": true
-    }
+    },
+    "bin": [
+        "bin/merchant-server",
+        "public/index.php"
+    ]
 }

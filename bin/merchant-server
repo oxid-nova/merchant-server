@@ -1,0 +1,20 @@
+#!/usr/bin/env php
+<?php
+
+// Tasks of the merchant application that are not a request.
+//
+//   bin/merchant-server install    make the tables that the database does not have (each start of the container)
+
+declare(strict_types=1);
+
+use OxidNova\MerchantSdk\Configuration;
+use OxidNova\MerchantServer\Database;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+if (($argv[1] ?? '') !== 'install') {
+    fwrite(STDERR, "Usage: merchant-server install\n");
+    exit(2);
+}
+Database::fromUrl(Configuration::value(getenv(), 'MERCHANT_DATABASE_URL'))->install();
+fwrite(STDOUT, "The tables of the merchant application are ready.\n");

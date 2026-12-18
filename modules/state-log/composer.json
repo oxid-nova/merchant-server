@@ -1,0 +1,21 @@
+{
+    "name": "acme/state-log",
+    "description": "Example merchant module: keeps a log of the state changes of the plugins of the platform.",
+    "type": "merchant-module",
+    "version": "1.0.0",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4"
+    },
+    "extra": {
+        "platform": {
+            "api": "v1",
+            "scopes": [
+                "plugins:read"
+            ],
+            "events": [
+                "plugin.state_changed@1"
+            ]
+        }
+    }
+}

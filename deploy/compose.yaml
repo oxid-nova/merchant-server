@@ -1,0 +1,57 @@
+# The example merchant application and its own database. The platform runs in another compose project;
+# the two meet only in the network PLATFORM_NETWORK (the platform calls "https://merchant-server:8443").
+# Copy .env.dist to .env (ignored by git) and set the values. Certificates and signing keys are mounted
+# files. The password of the database is a value of .env; it is never a value in this file.
+name: merchant-server
+
+services:
+  merchant-server:
+    image: ${MERCHANT_IMAGE:?set MERCHANT_IMAGE to the output of bin/build-image.sh}
+    environment:
+      PLATFORM_API_URL: ${PLATFORM_API_URL:?}
+      PLATFORM_CLIENT_ID: ${PLATFORM_CLIENT_ID:?}
+      PLATFORM_CLIENT_CERTIFICATE: /run/merchant/tls/${MERCHANT_CLIENT_NAME:?}.pem
+      PLATFORM_CLIENT_KEY: /run/merchant/tls/${MERCHANT_CLIENT_NAME:?}.key
+      PLATFORM_CA_CERTIFICATE: /run/merchant/tls/ca.pem
+      MERCHANT_DATABASE_URL: ${MERCHANT_DATABASE_URL:?}
+      MERCHANT_SIGNING_KEYS: /run/merchant/signing-keys
+      MERCHANT_TLS_CERTIFICATE: /run/merchant/tls/merchant-server.pem
+      MERCHANT_TLS_KEY: /run/merchant/tls/merchant-server.key
+      MERCHANT_TLS_CLIENT_CA: /run/merchant/tls/ca.pem
+      MERCHANT_BASE_URL: https://merchant-server:8443
+    volumes:
+      - ${MERCHANT_CERTIFICATES:?}:/run/merchant/tls:ro
+      - ${MERCHANT_SIGNING_KEYS_FOLDER:?}:/run/merchant/signing-keys:ro
+    networks: [default, platform]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    depends_on:
+      merchant-db:
+        condition: service_healthy
+
+  merchant-db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: merchant
+      POSTGRES_PASSWORD: ${MERCHANT_DATABASE_PASSWORD:?}
+      POSTGRES_DB: merchant
+    # Without this volume a new container loses the processed event IDs, and an event that the platform
+    # sends again is processed a second time.
+    volumes:
+      - merchant-db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username merchant --dbname merchant"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  merchant-db-data:
+
+networks:
+  platform:
+    external: true
+    name: ${PLATFORM_NETWORK:?set PLATFORM_NETWORK to the network of the platform runtime}
