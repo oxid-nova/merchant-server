@@ -26,13 +26,13 @@
         "acme/state-log": "1.0.0",
         "nyholm/psr7": "^1.8",
         "nyholm/psr7-server": "^1.1",
-        "oxid-nova/merchant-sdk": "dev-sprint-08-sdk as 0.1.0",
+        "oxid-nova/merchant-sdk": "^0.1",
         "psr/http-message": "^2.0",
         "psr/http-server-handler": "^1.0",
         "psr/log": "^3.0"
     },
     "require-dev": {
-        "oxid-nova/quality": "dev-sprint-08-tier3 as 1.5.0"
+        "oxid-nova/quality": "^1.5"
     },
     "autoload": {
         "psr-4": {
