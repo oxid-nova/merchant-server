@@ -15,13 +15,13 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * The event endpoint of the SDK with the handler of the module "acme/state-log".
+ * The event endpoint of the SDK with the handlers of the module "acme/state-log".
  */
 final readonly class EventDelivery
 {
-    /** The merchant module and the event for which it has a handler. */
+    /** The merchant module and the events for which it has a handler. */
     public const string MODULE = 'acme/state-log';
-    public const string EVENT = 'plugin.state_changed@1';
+    public const array EVENTS = ['plugin.state_changed@1', 'customer.created@1'];
 
     public function __construct(
         private PlatformClient $platform,
@@ -35,9 +35,12 @@ final readonly class EventDelivery
      */
     public function accept(ServerRequestInterface $request, PDO $connection): ResponseInterface
     {
-        $handler = new StateChangeHandler($this->platform->plugins(), new StateChanges($connection));
+        $handlers = array_combine(self::EVENTS, [
+            new StateChangeHandler($this->platform->plugins(), new StateChanges($connection)),
+            new CustomerCreatedHandler($this->logger),
+        ]);
         $endpoint = new EventEndpoint(
-            [self::MODULE => [self::EVENT => $handler]],
+            [self::MODULE => $handlers],
             $this->keys,
             new PdoProcessedEvents($connection),
             new Psr17Factory(),

@@ -2,6 +2,18 @@
 
 All changes of `oxid-nova/merchant-server` that ship. Versions follow semantic versioning.
 
+## 0.3.0 — unreleased
+
+On `oxid-nova/merchant-sdk` 0.3.0, for a platform with the user module (kernel 0.8.0, domain 0.2.0).
+
+- `GET /customers/<id>` shows a customer of the platform as JSON, without personal data: the ID, the domain
+  of the e-mail address, the main group, the state and the number of addresses. An ID that the platform does
+  not have is a 404.
+- The module `acme/state-log` (1.1.0) has a second handler: each event `customer.created@1` is one line of the
+  application log with the domain of the e-mail address.
+- The module declares the scope `customers:read`. The API client of the module needs it:
+  `client:create … --scope=plugins:read --scope=catalog:read --scope=customers:read`.
+
 ## 0.2.0 — 2026-12-21
 
 On `oxid-nova/merchant-sdk` 0.2.0, for a platform with the catalog module (kernel 0.7.0, domain 0.1.0).

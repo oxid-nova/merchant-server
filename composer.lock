@@ -4,15 +4,15 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "547da4654d8486b9d06c01fc7c325638",
+    "content-hash": "de29ce3db582500de5014859e9c94092",
     "packages": [
         {
             "name": "acme/state-log",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "dist": {
                 "type": "path",
                 "url": "modules/state-log",
-                "reference": "0bc624d5b97c539dbe76fec2c6eb9a0bbee02fdf"
+                "reference": "e035efa73f71e98e3f83373a43095131a8c62215"
             },
             "require": {
                 "php": "^8.4"
@@ -22,17 +22,20 @@
                 "platform": {
                     "api": "v1",
                     "scopes": [
-                        "plugins:read"
+                        "plugins:read",
+                        "catalog:read",
+                        "customers:read"
                     ],
                     "events": [
-                        "plugin.state_changed@1"
+                        "plugin.state_changed@1",
+                        "customer.created@1"
                     ]
                 }
             },
             "license": [
                 "proprietary"
             ],
-            "description": "Example merchant module: keeps a log of the state changes of the plugins of the platform.",
+            "description": "Example merchant module: keeps a log of the state changes of the plugins of the platform and logs each new customer.",
             "transport-options": {
                 "symlink": false,
                 "relative": true
@@ -186,16 +189,16 @@
         },
         {
             "name": "oxid-nova/merchant-sdk",
-            "version": "0.2.0",
+            "version": "dev-sprint-11-user",
             "source": {
                 "type": "git",
                 "url": "https://github.com/oxid-nova/merchant-sdk.git",
-                "reference": "60e49bd346acbc25f57d5fad7ed38176482e196c"
+                "reference": "6c5f68a49763e57996c1e41d25826d909d896bfd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/oxid-nova/merchant-sdk/zipball/60e49bd346acbc25f57d5fad7ed38176482e196c",
-                "reference": "60e49bd346acbc25f57d5fad7ed38176482e196c",
+                "url": "https://api.github.com/repos/oxid-nova/merchant-sdk/zipball/6c5f68a49763e57996c1e41d25826d909d896bfd",
+                "reference": "6c5f68a49763e57996c1e41d25826d909d896bfd",
                 "shasum": ""
             },
             "require": {
@@ -254,10 +257,10 @@
             ],
             "description": "Tier-3 SDK of the commerce platform: typed client for the public API, registration of merchant modules, event receiver.",
             "support": {
-                "source": "https://github.com/oxid-nova/merchant-sdk/tree/0.2.0",
+                "source": "https://github.com/oxid-nova/merchant-sdk/tree/sprint-11-user",
                 "issues": "https://github.com/oxid-nova/merchant-sdk/issues"
             },
-            "time": "2026-12-21T13:04:48+00:00"
+            "time": "2026-12-21T15:58:05+00:00"
         },
         {
             "name": "psr/clock",
@@ -4325,9 +4328,18 @@
             "published-time": "2025-12-08T11:19:39+00:00"
         }
     ],
-    "aliases": [],
+    "aliases": [
+        {
+            "package": "oxid-nova/merchant-sdk",
+            "version": "dev-sprint-11-user",
+            "alias": "0.3.0",
+            "alias_normalized": "0.3.0.0"
+        }
+    ],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "oxid-nova/merchant-sdk": 20
+    },
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {

@@ -1,8 +1,8 @@
 {
     "name": "acme/state-log",
-    "description": "Example merchant module: keeps a log of the state changes of the plugins of the platform.",
+    "description": "Example merchant module: keeps a log of the state changes of the plugins of the platform and logs each new customer.",
     "type": "merchant-module",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "license": "proprietary",
     "require": {
         "php": "^8.4"
@@ -12,10 +12,12 @@
             "api": "v1",
             "scopes": [
                 "plugins:read",
-                "catalog:read"
+                "catalog:read",
+                "customers:read"
             ],
             "events": [
-                "plugin.state_changed@1"
+                "plugin.state_changed@1",
+                "customer.created@1"
             ]
         }
     }
