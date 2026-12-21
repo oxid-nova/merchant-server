@@ -6,10 +6,9 @@ namespace OxidNova\MerchantServer;
 
 use Nyholm\Psr7\Factory\Psr17Factory;
 use OxidNova\MerchantSdk\Event\EventEndpoint;
-use OxidNova\MerchantSdk\Event\PdoProcessedEvents;
 use OxidNova\MerchantSdk\Event\SigningKeys;
 use OxidNova\MerchantSdk\PlatformClient;
-use OxidNova\MerchantServer\StateLog\StateChangeHandler;
+use OxidNova\MerchantServer\StateLog\EventDelivery;
 use OxidNova\MerchantServer\StateLog\StateChanges;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -23,16 +22,13 @@ use Throwable;
  *
  *   POST /platform/events/<module>   the events of the platform (event endpoint of the SDK)
  *   GET  /state-changes              the newest lines of the log of the module "acme/state-log" as JSON
+ *   GET  /products/<sku>             a product of the platform catalog as JSON
  *   GET  /health                     for the health check of the container
  *
  * One object serves all requests of a worker: the platform client keeps its access token between them.
  */
 final readonly class Application implements RequestHandlerInterface
 {
-    /** The merchant module of this application and the event for which it has a handler. */
-    public const string MODULE = 'acme/state-log';
-    public const string EVENT = 'plugin.state_changed@1';
-
     public function __construct(
         private PlatformClient $platform,
         private Database $database,
@@ -74,22 +70,17 @@ final readonly class Application implements RequestHandlerInterface
             return $this->json(['data' => (new StateChanges($this->database->connect()))->all()]);
         }
 
-        return (new Psr17Factory())->createResponse(404);
+        $sku = $request->getMethod() === 'GET' ? ProductView::skuOf($path) : null;
+        $product = $sku === null ? null : (new ProductView($this->platform->catalog()))->fields($sku);
+
+        return $product === null ? (new Psr17Factory())->createResponse(404) : $this->json($product);
     }
 
     private function events(ServerRequestInterface $request): ResponseInterface
     {
-        $connection = $this->database->connect();
-        $handler = new StateChangeHandler($this->platform->plugins(), new StateChanges($connection));
-        $endpoint = new EventEndpoint(
-            [self::MODULE => [self::EVENT => $handler]],
-            $this->keys,
-            new PdoProcessedEvents($connection),
-            new Psr17Factory(),
-            $this->logger,
-        );
+        $delivery = new EventDelivery($this->platform, $this->keys, $this->logger);
 
-        return $endpoint->handle($request);
+        return $delivery->accept($request, $this->database->connect());
     }
 
     /**

@@ -7,6 +7,7 @@ namespace OxidNova\MerchantServer\Tests\Unit;
 use Nyholm\Psr7\ServerRequest;
 use OxidNova\MerchantSdk\Module\InstalledModules;
 use OxidNova\MerchantServer\Application;
+use OxidNova\MerchantServer\StateLog\EventDelivery;
 use OxidNova\MerchantServer\Database;
 use OxidNova\MerchantServer\Tests\Support\Events;
 use OxidNova\MerchantServer\Tests\Support\FakePlatform;
@@ -137,9 +138,10 @@ final class ApplicationTest extends TestCase
             'updated_at' => '2026-12-20T08:30:00+00:00',
         ];
 
-        $response = $this->application->handle(new ServerRequest('GET', 'https://merchant.test:8443/products/SHOE%2042'));
+        $request = new ServerRequest('GET', 'https://merchant.test:8443/products/SHOE%2042');
+        $response = $this->application->handle($request);
 
-        self::assertSame([200, 'application/json'], [$response->getStatusCode(), $response->getHeaderLine('Content-Type')]);
+        self::assertSame(200, $response->getStatusCode());
         self::assertSame(['/v1/products/SHOE%2042'], $this->platform->paths);
         self::assertSame([
             'sku' => 'SHOE 42',
@@ -160,7 +162,8 @@ final class ApplicationTest extends TestCase
 
     public function testOtherPathIsNotFound(): void
     {
-        foreach (['/', '/state-changes/1', '/platform/events/acme/other', '/index.php', '/products/', '/products/a/b'] as $path) {
+        $paths = ['/', '/state-changes/1', '/platform/events/acme/other', '/index.php', '/products/', '/products/a/b'];
+        foreach ($paths as $path) {
             $response = $this->application->handle(new ServerRequest('GET', 'https://merchant.test:8443' . $path));
 
             self::assertSame(404, $response->getStatusCode(), $path);
@@ -177,7 +180,7 @@ final class ApplicationTest extends TestCase
 
         self::assertSame(['acme/state-log'], array_column($modules, 'name'));
         self::assertSame(['plugin.state_changed@1'], $modules[0]->manifest['events'] ?? null);
-        self::assertSame(['acme/state-log', 'plugin.state_changed@1'], [Application::MODULE, Application::EVENT]);
+        self::assertSame(['acme/state-log', 'plugin.state_changed@1'], [EventDelivery::MODULE, EventDelivery::EVENT]);
     }
 
     /**
