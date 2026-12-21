@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8fe7c5285c9db2387506b630ac869fa5",
+    "content-hash": "6f8a7e764208cede6ff58dae7c78f193",
     "packages": [
         {
             "name": "acme/state-log",
@@ -186,16 +186,16 @@
         },
         {
             "name": "oxid-nova/merchant-sdk",
-            "version": "0.1.0",
+            "version": "dev-sprint-10-catalog",
             "source": {
                 "type": "git",
                 "url": "https://github.com/oxid-nova/merchant-sdk.git",
-                "reference": "9352638a9dcbad3a3ddd80db530fabc95fced52d"
+                "reference": "788dc9f9db47fa74a42288ac8575e98f8c9b785f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/oxid-nova/merchant-sdk/zipball/9352638a9dcbad3a3ddd80db530fabc95fced52d",
-                "reference": "9352638a9dcbad3a3ddd80db530fabc95fced52d",
+                "url": "https://api.github.com/repos/oxid-nova/merchant-sdk/zipball/788dc9f9db47fa74a42288ac8575e98f8c9b785f",
+                "reference": "788dc9f9db47fa74a42288ac8575e98f8c9b785f",
                 "shasum": ""
             },
             "require": {
@@ -254,10 +254,10 @@
             ],
             "description": "Tier-3 SDK of the commerce platform: typed client for the public API, registration of merchant modules, event receiver.",
             "support": {
-                "source": "https://github.com/oxid-nova/merchant-sdk/tree/0.1.0",
+                "source": "https://github.com/oxid-nova/merchant-sdk/tree/sprint-10-catalog",
                 "issues": "https://github.com/oxid-nova/merchant-sdk/issues"
             },
-            "time": "2026-12-18T14:49:38+00:00"
+            "time": "2026-12-21T09:49:46+00:00"
         },
         {
             "name": "psr/clock",
@@ -1792,16 +1792,16 @@
         },
         {
             "name": "oxid-nova/quality",
-            "version": "1.5.0",
+            "version": "1.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/oxid-nova/quality.git",
-                "reference": "d9bd2eaf2f887bd96882452949cba95c3fd2ff7d"
+                "reference": "f6ca7697bb393f3251efad5c65318876680e7a60"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/oxid-nova/quality/zipball/d9bd2eaf2f887bd96882452949cba95c3fd2ff7d",
-                "reference": "d9bd2eaf2f887bd96882452949cba95c3fd2ff7d",
+                "url": "https://api.github.com/repos/oxid-nova/quality/zipball/f6ca7697bb393f3251efad5c65318876680e7a60",
+                "reference": "f6ca7697bb393f3251efad5c65318876680e7a60",
                 "shasum": ""
             },
             "require": {
@@ -1833,10 +1833,10 @@
             ],
             "description": "Shared quality gate of the oxid-nova packages: rule sets, the gate script, the dependency gate and the repository template.",
             "support": {
-                "source": "https://github.com/oxid-nova/quality/tree/1.5.0",
+                "source": "https://github.com/oxid-nova/quality/tree/1.6.0",
                 "issues": "https://github.com/oxid-nova/quality/issues"
             },
-            "time": "2026-12-18T14:49:28+00:00"
+            "time": "2026-12-18T18:04:30+00:00"
         },
         {
             "name": "pdepend/pdepend",
@@ -4325,9 +4325,18 @@
             "published-time": "2025-12-08T11:19:39+00:00"
         }
     ],
-    "aliases": [],
+    "aliases": [
+        {
+            "package": "oxid-nova/merchant-sdk",
+            "version": "dev-sprint-10-catalog",
+            "alias": "0.2.0",
+            "alias_normalized": "0.2.0.0"
+        }
+    ],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "oxid-nova/merchant-sdk": 20
+    },
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {

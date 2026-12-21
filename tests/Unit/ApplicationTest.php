@@ -124,9 +124,43 @@ final class ApplicationTest extends TestCase
         self::assertStringStartsWith('error: ', $logger->lines[0]);
     }
 
+    /**
+     * The application reads the catalog of the platform through the SDK (scope "catalog:read").
+     */
+    public function testProductOfThePlatformIsShownWithItsNames(): void
+    {
+        $this->platform->products['SHOE 42'] = [
+            'sku' => 'SHOE 42',
+            'active' => true,
+            'name' => ['de' => 'Schuh', 'en' => 'Shoe'],
+            'categories' => ['shoes'],
+            'updated_at' => '2026-12-20T08:30:00+00:00',
+        ];
+
+        $response = $this->application->handle(new ServerRequest('GET', 'https://merchant.test:8443/products/SHOE%2042'));
+
+        self::assertSame([200, 'application/json'], [$response->getStatusCode(), $response->getHeaderLine('Content-Type')]);
+        self::assertSame(['/v1/products/SHOE%2042'], $this->platform->paths);
+        self::assertSame([
+            'sku' => 'SHOE 42',
+            'active' => true,
+            'name' => ['de' => 'Schuh', 'en' => 'Shoe'],
+            'categories' => ['shoes'],
+            'updated_at' => '2026-12-20T08:30:00+00:00',
+        ], json_decode((string) $response->getBody(), true));
+    }
+
+    public function testProductThatThePlatformDoesNotHaveIsNotFound(): void
+    {
+        $response = $this->application->handle(new ServerRequest('GET', 'https://merchant.test:8443/products/NONE'));
+
+        self::assertSame(404, $response->getStatusCode());
+        self::assertSame(['/v1/products/NONE'], $this->platform->paths);
+    }
+
     public function testOtherPathIsNotFound(): void
     {
-        foreach (['/', '/state-changes/1', '/platform/events/acme/other', '/index.php'] as $path) {
+        foreach (['/', '/state-changes/1', '/platform/events/acme/other', '/index.php', '/products/', '/products/a/b'] as $path) {
             $response = $this->application->handle(new ServerRequest('GET', 'https://merchant.test:8443' . $path));
 
             self::assertSame(404, $response->getStatusCode(), $path);

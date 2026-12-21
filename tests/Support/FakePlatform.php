@@ -31,6 +31,9 @@ final class FakePlatform implements ClientInterface
     /** @var array<string, string> plugin ID => plugin name */
     public array $plugins = [];
 
+    /** @var array<string, array<string, mixed>> SKU => product of the catalog */
+    public array $products = [];
+
     public function client(): PlatformClient
     {
         $factory = new Psr17Factory();
@@ -60,9 +63,14 @@ final class FakePlatform implements ClientInterface
             return self::json(200, $token);
         }
         $this->paths[] = $path;
+        if (str_starts_with($path, '/v1/products/')) {
+            $product = $this->products[rawurldecode(substr($path, 13))] ?? null;
+
+            return $product === null ? self::notFound() : self::json(200, $product);
+        }
         $pluginId = basename($path);
         if (!isset($this->plugins[$pluginId])) {
-            return self::json(404, ['type' => 'about:blank', 'title' => 'Not Found', 'status' => 404]);
+            return self::notFound();
         }
 
         return self::json(200, [
@@ -71,6 +79,11 @@ final class FakePlatform implements ClientInterface
             'version' => '1.0.0',
             'state' => 'enabled',
         ]);
+    }
+
+    private static function notFound(): ResponseInterface
+    {
+        return self::json(404, ['type' => 'about:blank', 'title' => 'Not Found', 'status' => 404]);
     }
 
     /**
