@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6f8a7e764208cede6ff58dae7c78f193",
+    "content-hash": "547da4654d8486b9d06c01fc7c325638",
     "packages": [
         {
             "name": "acme/state-log",
@@ -186,16 +186,16 @@
         },
         {
             "name": "oxid-nova/merchant-sdk",
-            "version": "dev-sprint-10-catalog",
+            "version": "0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/oxid-nova/merchant-sdk.git",
-                "reference": "788dc9f9db47fa74a42288ac8575e98f8c9b785f"
+                "reference": "60e49bd346acbc25f57d5fad7ed38176482e196c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/oxid-nova/merchant-sdk/zipball/788dc9f9db47fa74a42288ac8575e98f8c9b785f",
-                "reference": "788dc9f9db47fa74a42288ac8575e98f8c9b785f",
+                "url": "https://api.github.com/repos/oxid-nova/merchant-sdk/zipball/60e49bd346acbc25f57d5fad7ed38176482e196c",
+                "reference": "60e49bd346acbc25f57d5fad7ed38176482e196c",
                 "shasum": ""
             },
             "require": {
@@ -254,10 +254,10 @@
             ],
             "description": "Tier-3 SDK of the commerce platform: typed client for the public API, registration of merchant modules, event receiver.",
             "support": {
-                "source": "https://github.com/oxid-nova/merchant-sdk/tree/sprint-10-catalog",
+                "source": "https://github.com/oxid-nova/merchant-sdk/tree/0.2.0",
                 "issues": "https://github.com/oxid-nova/merchant-sdk/issues"
             },
-            "time": "2026-12-21T09:49:46+00:00"
+            "time": "2026-12-21T13:04:48+00:00"
         },
         {
             "name": "psr/clock",
@@ -4325,18 +4325,9 @@
             "published-time": "2025-12-08T11:19:39+00:00"
         }
     ],
-    "aliases": [
-        {
-            "package": "oxid-nova/merchant-sdk",
-            "version": "dev-sprint-10-catalog",
-            "alias": "0.2.0",
-            "alias_normalized": "0.2.0.0"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "oxid-nova/merchant-sdk": 20
-    },
+    "stability-flags": {},
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
