@@ -23,10 +23,10 @@
     "require": {
         "php": "^8.4",
         "ext-pdo": "*",
-        "acme/state-log": "1.0.0",
+        "acme/state-log": "1.1.0",
         "nyholm/psr7": "^1.8",
         "nyholm/psr7-server": "^1.1",
-        "oxid-nova/merchant-sdk": "^0.2",
+        "oxid-nova/merchant-sdk": "dev-sprint-11-user as 0.3.0",
         "psr/http-message": "^2.0",
         "psr/http-server-handler": "^1.0",
         "psr/log": "^3.0"

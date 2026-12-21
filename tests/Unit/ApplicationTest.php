@@ -27,14 +27,21 @@ final class ApplicationTest extends TestCase
 
     private Application $application;
 
+    private Database $database;
+
     protected function setUp(): void
     {
-        $database = new Database('sqlite:' . tempnam(sys_get_temp_dir(), 'merchant'), '', '');
-        $database->install();
+        $this->database = new Database('sqlite:' . tempnam(sys_get_temp_dir(), 'merchant'), '', '');
+        $this->database->install();
         $this->platform = new FakePlatform();
         $this->platform->plugins[Events::PLUGIN_ID] = 'acme/erp-connector';
         $this->events = new Events();
-        $this->application = new Application($this->platform->client(), $database, $this->events, new NullLogger());
+        $this->application = new Application(
+            $this->platform->client(),
+            $this->database,
+            $this->events,
+            new NullLogger(),
+        );
     }
 
     public function testHealthAnswersWithoutTheDatabaseAndWithoutThePlatform(): void
@@ -160,9 +167,67 @@ final class ApplicationTest extends TestCase
         self::assertSame(['/v1/products/NONE'], $this->platform->paths);
     }
 
+    /**
+     * The application reads a customer of the platform through the SDK (scope "customers:read"). It shows
+     * no personal data: only the domain of the e-mail address.
+     */
+    public function testCustomerOfThePlatformIsShownWithoutPersonalData(): void
+    {
+        $this->platform->customers['c 1'] = [
+            'id' => 'c 1',
+            'external_id' => null,
+            'email' => 'ada.miller@shop.example.com',
+            'last_name' => 'Miller',
+            'customer_group' => 'b2b',
+            'active' => true,
+            'addresses' => [
+                ['last_name' => 'Miller', 'street' => 'Main 1', 'postal_code' => '1', 'city' => 'A', 'country' => 'DE'],
+            ],
+        ];
+
+        $response = $this->application->handle(new ServerRequest('GET', 'https://merchant.test:8443/customers/c%201'));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame(['/v1/customers/c%201'], $this->platform->paths);
+        self::assertSame([
+            'id' => 'c 1',
+            'email_domain' => 'shop.example.com',
+            'customer_group' => 'b2b',
+            'active' => true,
+            'addresses' => 1,
+        ], json_decode((string) $response->getBody(), true));
+    }
+
+    public function testCustomerThatThePlatformDoesNotHaveIsNotFound(): void
+    {
+        $response = $this->application->handle(new ServerRequest('GET', 'https://merchant.test:8443/customers/none'));
+
+        self::assertSame(404, $response->getStatusCode());
+        self::assertSame(['/v1/customers/none'], $this->platform->paths);
+    }
+
+    /**
+     * The second handler of the module: the event "customer.created@1" is a line of the application log
+     * with the domain of the e-mail address. The same event again is no second line.
+     */
+    public function testCreatedCustomerIsOneLogLineWithTheDomainOfItsEmailAddress(): void
+    {
+        $logger = new RecordingLogger();
+        $application = new Application($this->platform->client(), $this->database, $this->events, $logger);
+        $event = Events::customerCreated('event-9', 'ada.miller@shop.example.com');
+
+        $first = $application->handle($this->events->delivery($event));
+        $second = $application->handle($this->events->delivery($event));
+
+        self::assertSame([204, 204], [$first->getStatusCode(), $second->getStatusCode()]);
+        self::assertSame(['info: A customer with an e-mail address at shop.example.com was created.'], $logger->lines);
+        self::assertSame([], $this->platform->paths);
+    }
+
     public function testOtherPathIsNotFound(): void
     {
         $paths = ['/', '/state-changes/1', '/platform/events/acme/other', '/index.php', '/products/', '/products/a/b'];
+        $paths = [...$paths, '/customers/', '/customers/a/b'];
         foreach ($paths as $path) {
             $response = $this->application->handle(new ServerRequest('GET', 'https://merchant.test:8443' . $path));
 
@@ -179,8 +244,9 @@ final class ApplicationTest extends TestCase
         $modules = InstalledModules::fromFile(dirname(__DIR__, 2) . '/vendor/composer/installed.json');
 
         self::assertSame(['acme/state-log'], array_column($modules, 'name'));
-        self::assertSame(['plugin.state_changed@1'], $modules[0]->manifest['events'] ?? null);
-        self::assertSame(['acme/state-log', 'plugin.state_changed@1'], [EventDelivery::MODULE, EventDelivery::EVENT]);
+        self::assertSame(['plugin.state_changed@1', 'customer.created@1'], $modules[0]->manifest['events'] ?? null);
+        self::assertSame($modules[0]->manifest['events'], EventDelivery::EVENTS);
+        self::assertSame('acme/state-log', EventDelivery::MODULE);
     }
 
     /**

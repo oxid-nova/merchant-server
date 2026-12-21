@@ -10,8 +10,8 @@ use OxidNova\MerchantSdk\Event\SigningKeys;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**
- * Events "plugin.state_changed@1" as the platform sends them, and the signing key of the module for the
- * tests (made for each test).
+ * Events "plugin.state_changed@1" and "customer.created@1" as the platform sends them, and the signing key
+ * of the module for the tests (made for each test).
  */
 final class Events implements SigningKeys
 {
@@ -38,6 +38,21 @@ final class Events implements SigningKeys
             'occurred_at' => '2026-12-18T10:00:' . $second . '.123456+00:00',
             'source' => 'shop-1',
             'payload' => ['plugin_id' => self::PLUGIN_ID, 'previous_state' => 'installed', 'state' => $state],
+        ], JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * The event "customer.created@1" with the reference of a customer.
+     */
+    public static function customerCreated(string $eventId, string $email): string
+    {
+        return json_encode([
+            'id' => $eventId,
+            'type' => 'customer.created',
+            'version' => 1,
+            'occurred_at' => '2026-12-21T10:00:00.123456+00:00',
+            'source' => 'shop-1',
+            'payload' => ['customer' => ['id' => '0123456789abcdef0123456789abcdef', 'email' => $email]],
         ], JSON_THROW_ON_ERROR);
     }
 

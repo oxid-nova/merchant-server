@@ -34,6 +34,9 @@ final class FakePlatform implements ClientInterface
     /** @var array<string, array<string, mixed>> SKU => product of the catalog */
     public array $products = [];
 
+    /** @var array<string, array<string, mixed>> ID => customer */
+    public array $customers = [];
+
     public function client(): PlatformClient
     {
         $factory = new Psr17Factory();
@@ -67,6 +70,11 @@ final class FakePlatform implements ClientInterface
             $product = $this->products[rawurldecode(substr($path, 13))] ?? null;
 
             return $product === null ? self::notFound() : self::json(200, $product);
+        }
+        if (str_starts_with($path, '/v1/customers/')) {
+            $customer = $this->customers[rawurldecode(substr($path, 14))] ?? null;
+
+            return $customer === null ? self::notFound() : self::json(200, $customer);
         }
         $pluginId = basename($path);
         if (!isset($this->plugins[$pluginId])) {

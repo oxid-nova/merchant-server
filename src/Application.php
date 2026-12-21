@@ -23,6 +23,7 @@ use Throwable;
  *   POST /platform/events/<module>   the events of the platform (event endpoint of the SDK)
  *   GET  /state-changes              the newest lines of the log of the module "acme/state-log" as JSON
  *   GET  /products/<sku>             a product of the platform catalog as JSON
+ *   GET  /customers/<id>             a customer of the platform as JSON, without personal data
  *   GET  /health                     for the health check of the container
  *
  * One object serves all requests of a worker: the platform client keeps its access token between them.
@@ -70,10 +71,9 @@ final readonly class Application implements RequestHandlerInterface
             return $this->json(['data' => (new StateChanges($this->database->connect()))->all()]);
         }
 
-        $sku = $request->getMethod() === 'GET' ? ProductView::skuOf($path) : null;
-        $product = $sku === null ? null : (new ProductView($this->platform->catalog()))->fields($sku);
+        $view = $request->getMethod() === 'GET' ? (new PlatformViews($this->platform))->fields($path) : null;
 
-        return $product === null ? (new Psr17Factory())->createResponse(404) : $this->json($product);
+        return $view === null ? (new Psr17Factory())->createResponse(404) : $this->json($view);
     }
 
     private function events(ServerRequestInterface $request): ResponseInterface
