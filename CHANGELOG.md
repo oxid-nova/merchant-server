@@ -2,6 +2,15 @@
 
 All changes of `oxid-nova/merchant-server` that ship. Versions follow semantic versioning.
 
+## 0.2.0 — 2026-12-21
+
+On `oxid-nova/merchant-sdk` 0.2.0, for a platform with the catalog module (kernel 0.7.0, domain 0.1.0).
+
+- `GET /products/<sku>` shows a product of the platform catalog as JSON. The application reads it through
+  the SDK at each request and keeps no copy. A SKU that the platform does not have is a 404.
+- The module `acme/state-log` declares the scope `catalog:read`. The API client of the module needs it:
+  `client:create … --scope=plugins:read --scope=catalog:read`.
+
 ## 0.1.0 — 2026-12-18
 
 First release. An example merchant application (tier 3) on `oxid-nova/merchant-sdk` 0.1.0.

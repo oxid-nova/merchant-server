@@ -17,6 +17,7 @@ It shows how a merchant application uses the platform (architecture document, se
 | ------- | ------- |
 | `POST /platform/events/acme/state-log` | The events of the platform (event endpoint of the SDK; signature required) |
 | `GET /state-changes` | The newest 500 lines of the log of the module as JSON, in the order in which the changes occurred. Each client with a certificate of the certificate authority can read it: this is an example |
+| `GET /products/<sku>` | A product of the platform catalog as JSON (`sku`, `active`, `name`, `categories`, `updated_at`), read through the SDK at each request (scope `catalog:read`); 404 for a SKU that the platform does not have |
 | `GET /health` | Health of the container; also on `127.0.0.1:8080` inside the container without TLS |
 
 The application listens on port 8443 with mutual TLS only. It has no mode without TLS.
@@ -40,7 +41,8 @@ docker compose --file deploy/compose.yaml run --rm \
     merchant-server vendor/bin/merchant-sdk platform:register
 
 # 2. In the platform runtime: the API client of the module, and the signing key into the secret folder.
-vendor/bin/kernel client:create state-log /certificates/state-log.pem --plugin=acme/state-log --scope=plugins:read
+vendor/bin/kernel client:create state-log /certificates/state-log.pem --plugin=acme/state-log \
+    --scope=plugins:read --scope=catalog:read
 vendor/bin/kernel plugin:signing-key acme/state-log | head -n 1 > <signing keys folder>/acme.state-log.key
 
 # 3. Start the application, then enable the plugin (operator; API call or SDK: plugins()->enable(<id>)).

@@ -7,6 +7,7 @@ namespace OxidNova\MerchantServer\Tests\Unit;
 use Nyholm\Psr7\ServerRequest;
 use OxidNova\MerchantSdk\Module\InstalledModules;
 use OxidNova\MerchantServer\Application;
+use OxidNova\MerchantServer\StateLog\EventDelivery;
 use OxidNova\MerchantServer\Database;
 use OxidNova\MerchantServer\Tests\Support\Events;
 use OxidNova\MerchantServer\Tests\Support\FakePlatform;
@@ -124,9 +125,45 @@ final class ApplicationTest extends TestCase
         self::assertStringStartsWith('error: ', $logger->lines[0]);
     }
 
+    /**
+     * The application reads the catalog of the platform through the SDK (scope "catalog:read").
+     */
+    public function testProductOfThePlatformIsShownWithItsNames(): void
+    {
+        $this->platform->products['SHOE 42'] = [
+            'sku' => 'SHOE 42',
+            'active' => true,
+            'name' => ['de' => 'Schuh', 'en' => 'Shoe'],
+            'categories' => ['shoes'],
+            'updated_at' => '2026-12-20T08:30:00+00:00',
+        ];
+
+        $request = new ServerRequest('GET', 'https://merchant.test:8443/products/SHOE%2042');
+        $response = $this->application->handle($request);
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame(['/v1/products/SHOE%2042'], $this->platform->paths);
+        self::assertSame([
+            'sku' => 'SHOE 42',
+            'active' => true,
+            'name' => ['de' => 'Schuh', 'en' => 'Shoe'],
+            'categories' => ['shoes'],
+            'updated_at' => '2026-12-20T08:30:00+00:00',
+        ], json_decode((string) $response->getBody(), true));
+    }
+
+    public function testProductThatThePlatformDoesNotHaveIsNotFound(): void
+    {
+        $response = $this->application->handle(new ServerRequest('GET', 'https://merchant.test:8443/products/NONE'));
+
+        self::assertSame(404, $response->getStatusCode());
+        self::assertSame(['/v1/products/NONE'], $this->platform->paths);
+    }
+
     public function testOtherPathIsNotFound(): void
     {
-        foreach (['/', '/state-changes/1', '/platform/events/acme/other', '/index.php'] as $path) {
+        $paths = ['/', '/state-changes/1', '/platform/events/acme/other', '/index.php', '/products/', '/products/a/b'];
+        foreach ($paths as $path) {
             $response = $this->application->handle(new ServerRequest('GET', 'https://merchant.test:8443' . $path));
 
             self::assertSame(404, $response->getStatusCode(), $path);
@@ -143,7 +180,7 @@ final class ApplicationTest extends TestCase
 
         self::assertSame(['acme/state-log'], array_column($modules, 'name'));
         self::assertSame(['plugin.state_changed@1'], $modules[0]->manifest['events'] ?? null);
-        self::assertSame(['acme/state-log', 'plugin.state_changed@1'], [Application::MODULE, Application::EVENT]);
+        self::assertSame(['acme/state-log', 'plugin.state_changed@1'], [EventDelivery::MODULE, EventDelivery::EVENT]);
     }
 
     /**
